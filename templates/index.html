@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBR Generator — SMB MX</title>
+    <style>
+        :root {
+            --primary: #2B2D82;
+            --primary-light: #4A4CC8;
+            --accent: #00C2FF;
+            --bg: #F7F8FC;
+            --card: #FFFFFF;
+            --text: #1A1A2E;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --error: #EF4444;
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 24px 0;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            margin-top: 6px;
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        /* Container */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        /* Steps */
+        .step-indicator {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .step {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 2px solid var(--border);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #F0F0FF;
+        }
+
+        .step.done {
+            border-color: var(--success);
+            color: var(--success);
+            background: #ECFDF5;
+        }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            background: var(--border);
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .step.active .step-num {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step.done .step-num {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Form elements */
+        .form-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        label .required {
+            color: var(--error);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: white;
+            color: var(--text);
+            cursor: pointer;
+            transition: border-color 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8.825L.35 3.175l.7-.7L6 7.4l4.95-4.925.7.7z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* File upload */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary-light);
+            background: #F8F8FF;
+        }
+
+        .upload-zone.has-file {
+            border-color: var(--success);
+            background: #F0FDF4;
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .upload-zone p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .upload-zone .file-name {
+            font-size: 0.85rem;
+            color: var(--success);
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .upload-zone.optional {
+            border-style: dashed;
+            opacity: 0.85;
+        }
+
+        /* Button */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(43, 45, 130, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: #F0F0FF;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-row .btn {
+            flex: 1;
+        }
+
+        /* Spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading .spinner {
+            display: inline-block;
+        }
+
+        .loading .btn-text {
+            display: none;
+        }
+
+        /* Preview area */
+        .preview-area {
+            display: none;
+        }
+
+        .preview-area.visible {
+            display: block;
+        }
+
+        .markdown-preview {
+            background: #FAFBFC;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            max-height: 600px;
+            overflow-y: auto;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: var(--text);
+        }
+
+        /* Error */
+        .error-msg {
+            display: none;
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: var(--error);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        .error-msg.visible {
+            display: block;
+        }
+
+        /* Success banner */
+        .success-banner {
+            display: none;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .success-banner.visible {
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 24px 20px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .step-indicator {
+                flex-direction: column;
+            }
+            .form-row {
+                flex-direction: column;
+            }
+            .btn-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>MBR Generator</h1>
+    <p>Monthly Business Review — SMB Mexico</p>
+</div>
+
+<div class="container">
+
+    <!-- Steps -->
+    <div class="step-indicator">
+        <div class="step active" id="step1">
+            <span class="step-num">1</span>
+            <span>Subí los archivos</span>
+        </div>
+        <div class="step" id="step2">
+            <span class="step-num">2</span>
+            <span>Elegí el mes</span>
+        </div>
+        <div class="step" id="step3">
+            <span class="step-num">3</span>
+            <span>Generá el MBR</span>
+        </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-msg" id="errorMsg"></div>
+
+    <!-- Upload Card -->
+    <div class="card">
+        <h2>1. Archivos fuente</h2>
+
+        <label>MBR / QBR DOCX <span class="required">*</span></label>
+        <div class="upload-zone" id="docxZone">
+            <div class="upload-icon">📄</div>
+            <p>Arrastrá o hacé clic para subir el archivo <strong>.docx</strong> del MBR</p>
+            <div class="file-name" id="docxName"></div>
+            <input type="file" id="docxFile" accept=".docx">
+        </div>
+
+        <label>WBR Excel (opcional)</label>
+        <div class="upload-zone optional" id="xlsxZone">
+            <div class="upload-icon">📊</div>
+            <p>Arrastrá o hacé clic para subir el archivo <strong>.xlsx</strong> del WBR</p>
+            <div class="file-name" id="xlsxName"></div>
+            <input type="file" id="xlsxFile" accept=".xlsx">
+        </div>
+    </div>
+
+    <!-- Month selector -->
+    <div class="card">
+        <h2>2. Período a analizar</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Mes</label>
+                <select id="monthSelect">
+                    <option value="1">Enero</option>
+                    <option value="2">Febrero</option>
+                    <option value="3">Marzo</option>
+                    <option value="4">Abril</option>
+                    <option value="5">Mayo</option>
+                    <option value="6">Junio</option>
+                    <option value="7">Julio</option>
+                    <option value="8">Agosto</option>
+                    <option value="9">Septiembre</option>
+                    <option value="10">Octubre</option>
+                    <option value="11">Noviembre</option>
+                    <option value="12">Diciembre</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Año</label>
+                <select id="yearSelect">
+                    <option value="2025">2025</option>
+                    <option value="2026" selected>2026</option>
+                    <option value="2027">2027</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate button -->
+    <button class="btn btn-primary" id="generateBtn" disabled>
+        <span class="spinner"></span>
+        <span class="btn-text">Generar MBR</span>
+    </button>
+
+    <!-- Preview -->
+    <div class="preview-area" id="previewArea">
+        <div class="success-banner visible" id="successBanner">
+            ✅ MBR generado exitosamente. Revisá el contenido y descargá el archivo.
+        </div>
+
+        <div class="card">
+            <h2>3. Preview del MBR</h2>
+            <div class="markdown-preview" id="markdownPreview"></div>
+            <div class="btn-row">
+                <button class="btn btn-success" id="downloadBtn">
+                    ⬇ Descargar .md
+                </button>
+                <button class="btn btn-secondary" id="copyBtn">
+                    📋 Copiar al portapapeles
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">
+    MBR Generator — Tiendanube SMB MX · Powered by Python + Flask
+</div>
+
+<script>
+    const docxFile = document.getElementById('docxFile');
+    const xlsxFile = document.getElementById('xlsxFile');
+    const docxZone = document.getElementById('docxZone');
+    const xlsxZone = document.getElementById('xlsxZone');
+    const docxName = document.getElementById('docxName');
+    const xlsxName = document.getElementById('xlsxName');
+    const generateBtn = document.getElementById('generateBtn');
+    const previewArea = document.getElementById('previewArea');
+    const markdownPreview = document.getElementById('markdownPreview');
+    const errorMsg = document.getElementById('errorMsg');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+
+    let generatedMarkdown = '';
+    let generatedFilename = 'MBR.md';
+
+    // File change handlers
+    docxFile.addEventListener('change', () => {
+        if (docxFile.files.length) {
+            docxZone.classList.add('has-file');
+            docxName.textContent = '✓ ' + docxFile.files[0].name;
+            generateBtn.disabled = false;
+            step1.classList.add('done');
+            step2.classList.add('active');
+        }
+    });
+
+    xlsxFile.addEventListener('change', () => {
+        if (xlsxFile.files.length) {
+            xlsxZone.classList.add('has-file');
+            xlsxName.textContent = '✓ ' + xlsxFile.files[0].name;
+        }
+    });
+
+    // Generate
+    generateBtn.addEventListener('click', async () => {
+        errorMsg.classList.remove('visible');
+        previewArea.classList.remove('visible');
+        generateBtn.classList.add('loading');
+        generateBtn.disabled = true;
+        step2.classList.add('done');
+        step3.classList.add('active');
+
+        const formData = new FormData();
+        formData.append('docx_file', docxFile.files[0]);
+        if (xlsxFile.files.length) {
+            formData.append('xlsx_file', xlsxFile.files[0]);
+        }
+        formData.append('month', document.getElementById('monthSelect').value);
+        formData.append('year', document.getElementById('yearSelect').value);
+
+        try {
+            const response = await fetch('/generate', {
+                method: 'POST',
+                body: formData,
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Error desconocido');
+            }
+
+            generatedMarkdown = data.markdown;
+            generatedFilename = data.filename;
+            markdownPreview.textContent = generatedMarkdown;
+            previewArea.classList.add('visible');
+            step3.classList.remove('active');
+            step3.classList.add('done');
+        } catch (err) {
+            errorMsg.textContent = '❌ ' + err.message;
+            errorMsg.classList.add('visible');
+            step3.classList.remove('active');
+        } finally {
+            generateBtn.classList.remove('loading');
+            generateBtn.disabled = false;
+        }
+    });
+
+    // Download
+    downloadBtn.addEventListener('click', () => {
+        const blob = new Blob([generatedMarkdown], { type: 'text/markdown' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = generatedFilename;
+        a.click();
+        URL.revokeObjectURL(url);
+    });
+
+    // Copy
+    copyBtn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(generatedMarkdown);
+            copyBtn.textContent = '✅ Copiado!';
+            setTimeout(() => { copyBtn.textContent = '📋 Copiar al portapapeles'; }, 2000);
+        } catch {
+            // Fallback
+            const ta = document.createElement('textarea');
+            ta.value = generatedMarkdown;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            copyBtn.textContent = '✅ Copiado!';
+            setTimeout(() => { copyBtn.textContent = '📋 Copiar al portapapeles'; }, 2000);
+        }
+    });
+
+    // Auto-select current month
+    const now = new Date();
+    const prevMonth = now.getMonth() === 0 ? 12 : now.getMonth(); // previous month
+    document.getElementById('monthSelect').value = prevMonth;
+</script>
+
+</body>
+</html>
